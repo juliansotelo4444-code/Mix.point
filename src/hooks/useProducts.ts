@@ -187,7 +187,11 @@ export function useProducts() {
 
             setProducts(normalizados);
             try {
-              localStorage.setItem(PRODUCTS_CACHE_KEY, JSON.stringify(normalizados));
+              const cacheable = normalizados.map((item) => ({
+                ...item,
+                imagen: item.imagen && item.imagen.startsWith('data:') ? '' : item.imagen,
+              }));
+              localStorage.setItem(PRODUCTS_CACHE_KEY, JSON.stringify(cacheable));
             } catch {}
             setLoading(false);
             setError(null);

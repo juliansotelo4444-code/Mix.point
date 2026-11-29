@@ -104,7 +104,7 @@ export default async function handler(req, res) {
       };
     });
 
-    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     return res.status(200).json(productos);
   } catch (error) {
     console.error('Error al consultar catálogo de productos en Neon DB:', error);
