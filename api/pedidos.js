@@ -86,8 +86,17 @@ export default async function handler(req, res) {
     }
 
     // 3. Validar cupón (si vino) y preparar totales finales
+    const PEDIDO_MINIMO = 20000;
     const itemsJson = JSON.stringify(Array.isArray(items) ? items : []);
     const totalBruto = Math.max(0, Number(total) || 0);
+
+    if (totalBruto < PEDIDO_MINIMO) {
+      return res.status(400).json({
+        success: false,
+        error: `El pedido mínimo es de $${PEDIDO_MINIMO.toLocaleString('es-AR')}.`
+      });
+    }
+
     let cuponRow = null;
     let descuentoAplicado = 0;
     let cuponCodigoValido = null;

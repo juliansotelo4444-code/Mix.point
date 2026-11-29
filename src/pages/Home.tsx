@@ -68,14 +68,14 @@ export function Home() {
           {/* Beneficio 1 */}
           <div className="flex items-center gap-3 bg-white p-3.5 rounded-xl border border-gray-200/80 shadow-sm">
             <div className="w-10 h-10 rounded-lg bg-[#f0fdf4] text-[#76A33E] flex items-center justify-center text-xl shrink-0">
-              🚚
+              📦
             </div>
             <div>
               <h3 className="text-xs md:text-sm font-bold text-gray-900 uppercase tracking-tight">
-                Venta Mayorista
+                Pedido Mínimo $20.000
               </h3>
               <p className="text-[11px] md:text-xs text-gray-500 line-clamp-1">
-                Bulto cerrado y fraccionado
+                Precios mayoristas directos
               </p>
             </div>
           </div>

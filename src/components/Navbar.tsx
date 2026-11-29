@@ -158,6 +158,8 @@ export function Navbar() {
               Precios Mayoristas Directos
             </span>
             <span className="text-gray-300">•</span>
+            <span className="text-gray-700 font-bold">Pedido Mínimo $20.000</span>
+            <span className="text-gray-300">•</span>
             <span>Envíos CABA y GBA</span>
           </div>
         </div>

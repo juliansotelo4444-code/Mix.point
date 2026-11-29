@@ -3,7 +3,7 @@ import { useCart } from '../hooks/useCart';
 import { useProducts } from '../hooks/useProducts';
 import { useOrderSubmit } from '../hooks/useOrderSubmit';
 import { calcularPrecioUnitario, getEscalaLabel, MULTIPLICADORES } from '../utils/precios';
-import { WHATSAPP_NUMERO } from '../config/constants';
+import { WHATSAPP_NUMERO, PEDIDO_MINIMO } from '../config/constants';
 import {
   type DatosEntrega,
   cargarDatosGuardados,
@@ -201,6 +201,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
   const handleConfirmarPedido = async (datos: DatosEntrega) => {
+    if (cartTotal < PEDIDO_MINIMO) {
+      alert(`El pedido mínimo es de $${PEDIDO_MINIMO.toLocaleString('es-AR')}.`);
+      return;
+    }
+
     const itemsEstructurados = cart.map(item => {
       const label = getEscalaLabel(item.escalaSeleccionada, item.tipoVenta);
       const precioUnitario = calcularPrecioUnitario(item.precios, item.escalaSeleccionada);
