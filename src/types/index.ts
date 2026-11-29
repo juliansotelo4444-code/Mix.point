@@ -9,11 +9,21 @@ export interface Precios {
   unidad?: number;
 }
 
+export interface Category {
+  id: number;
+  nombre: string;
+  slug: string;
+  imagen_portada: string | null;
+  orden: number;
+  total_productos: number;
+}
+
 export interface Product {
   id: number;
   codigo?: string;
   nombre: string;
   categoria: string;
+  categoriaSlug?: string;
   descripcion?: string;
   precios: Precios;
   imagen: string;

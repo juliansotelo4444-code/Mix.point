@@ -14,6 +14,10 @@
   --primary-green-light: #e6eee9;
   --primary-green-glow: rgba(22, 51, 39, 0.18);
 
+  /* Banner de Categorías del Catálogo (alternar a #C9241E para variante roja de referencia) */
+  --catalog-banner-bg: #1B4332;
+  --catalog-surface-bg: #FAF8F5;
+
   /* Acento: Ámbar / Dorado Cálido con Alto Contraste */
   --accent-gold: #a8610d;
   --accent-gold-text: #854d0e;
@@ -72,4 +76,19 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.catalog-banner-heading {
+  font-family: 'Anton', 'Oswald', Impact, 'Arial Narrow', sans-serif;
+  font-synthesis-weight: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-card,
+  .category-card-img,
+  .category-skeleton {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
 }

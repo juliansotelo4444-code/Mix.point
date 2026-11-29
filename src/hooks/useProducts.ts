@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import type { Product } from '../types';
 import { getProductImage } from '../utils/productImages';
+import { slugify } from '../utils/slug';
 import { SHEETS_CSV_URL } from '../config/constants';
 
 function parseCSV(text: string): Product[] {
@@ -74,6 +75,7 @@ function parseCSV(text: string): Product[] {
       nombre,
       descripcion,
       categoria,
+      categoriaSlug: slugify(categoria),
       imagen: getProductImage(id, get('imagen')),
       tipoVenta,
       precios: tipoVenta === 'unidad'
@@ -149,12 +151,14 @@ export function useProducts() {
                 return (!isNaN(n) && n > 0) ? n : undefined;
               };
 
+              const categoriaNombre = p.categoria || 'Varios';
               return {
                 id: Number(p.id),
                 codigo: p.codigo || '',
                 nombre: p.nombre,
                 descripcion: p.descripcion || undefined,
-                categoria: p.categoria || 'Varios',
+                categoria: categoriaNombre,
+                categoriaSlug: p.categoriaSlug || slugify(categoriaNombre),
                 imagen: getProductImage(Number(p.id), p.imagen),
                 tipoVenta: esUnidad ? 'unidad' : 'peso',
                 stock: Number(p.stock_actual ?? p.stock ?? 0),
@@ -209,12 +213,14 @@ export function useProducts() {
                 return (!isNaN(n) && n > 0) ? n : undefined;
               };
 
+              const categoriaLocal = p.categoria || 'Varios';
               return {
                 id: Number(p.id) || (8000 + idx),
                 codigo: p.codigo || '',
                 nombre: p.nombre,
                 descripcion: p.descripcion || undefined,
-                categoria: p.categoria || 'Varios',
+                categoria: categoriaLocal,
+                categoriaSlug: p.categoriaSlug || slugify(categoriaLocal),
                 imagen: getProductImage(Number(p.id), p.imagen),
                 tipoVenta: esUnidad ? 'unidad' : 'peso',
                 stock: Number(p.stock_actual) || 0,

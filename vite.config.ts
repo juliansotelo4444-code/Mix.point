@@ -8,7 +8,29 @@ function localApiPlugin(): Plugin {
       server.middlewares.use(async (req, res, next) => {
         if (!req.url) return next();
 
-        if (req.url.startsWith('/api/productos')) {
+        if (req.url.startsWith('/api/categorias')) {
+          try {
+            const enhancedRes: any = res;
+            if (!enhancedRes.status) {
+              enhancedRes.status = function(code: number) {
+                this.statusCode = code;
+                return this;
+              };
+            }
+            if (!enhancedRes.json) {
+              enhancedRes.json = function(data: any) {
+                this.setHeader('Content-Type', 'application/json; charset=utf-8');
+                this.end(JSON.stringify(data));
+              };
+            }
+            // @ts-ignore
+            const { default: handler } = await import('./api/categorias.js');
+            return handler(req, enhancedRes);
+          } catch (e: any) {
+            console.error('[Vite Dev API] Error en /api/categorias:', e.message);
+            next();
+          }
+        } else if (req.url.startsWith('/api/productos')) {
           try {
             const enhancedRes: any = res;
             if (!enhancedRes.status) {
