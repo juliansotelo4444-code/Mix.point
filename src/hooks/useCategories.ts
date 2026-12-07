@@ -2,7 +2,30 @@ import { useState, useEffect, useMemo } from 'react';
 import type { Category, Product } from '../types';
 import { slugify } from '../utils/slug';
 
-const CATEGORIES_CACHE_KEY = 'mixpoint_categories_neon_v1';
+const CATEGORIES_CACHE_KEY = 'mixpoint_categories_neon_v2';
+
+const DEFAULT_CATEGORY_COVERS: Record<string, string> = {
+  'frutos-secos': '/assets/categorias/frutos-secos.jpg',
+  'frutas-desecadas': '/assets/categorias/frutos-secos.jpg',
+  mixes: '/assets/categorias/mixes.jpg',
+  'mix-snacks': '/assets/categorias/mixes.jpg',
+  snacks: '/assets/categorias/snacks.jpg',
+  legumbres: '/assets/categorias/legumbres.jpg',
+  semillas: '/assets/categorias/semillas.jpg',
+  cereales: '/assets/categorias/cereales.jpg',
+  harinas: '/assets/categorias/harinas.jpg',
+  condimentos: '/assets/categorias/condimentos.jpg',
+  reposteria: '/assets/categorias/reposteria.jpg',
+  'reposteria-sin-tilde': '/assets/categorias/reposteria-sin-tilde.jpg',
+  'chocolates-sin-tacc': '/assets/categorias/chocolates-sin-tacc.jpg',
+  azucares: '/assets/categorias/azucares.jpg',
+  'azucares-sin-tilde': '/assets/categorias/azucares.jpg',
+  aceites: '/assets/categorias/aceites.jpg',
+  herboristeria: '/assets/categorias/herboristeria.jpg',
+  suplementos: '/assets/categorias/suplementos.jpg',
+  otros: '/assets/categorias/otros.jpg',
+  varios: '/assets/categorias/varios.jpg',
+};
 
 function getCachedCategories(): Category[] {
   try {
@@ -33,7 +56,7 @@ function buildCategoriesFromProducts(products: Product[]): Category[] {
         id: 0,
         nombre,
         slug,
-        imagen_portada: null,
+        imagen_portada: DEFAULT_CATEGORY_COVERS[slug] || null,
         orden: 0,
         total_productos: 1,
       });
@@ -80,7 +103,7 @@ export function useCategories(fallbackProducts: Product[] = []) {
             id: Number(c.id) || 0,
             nombre,
             slug,
-            imagen_portada: rawPortada || null,
+            imagen_portada: rawPortada || DEFAULT_CATEGORY_COVERS[slug] || null,
             orden: Number(c.orden) || 0,
             total_productos: Number(c.total_productos) || 0,
           };

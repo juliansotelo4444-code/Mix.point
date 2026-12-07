@@ -111,8 +111,8 @@ function parseCSV(text: string): Product[] {
   });
 }
 
-const PRODUCTS_CACHE_KEY = 'mixpoint_products_neon_v1';
-const LEGACY_CACHE_KEY = 'mixpoint_products_sheets_v3';
+const PRODUCTS_CACHE_KEY = 'mixpoint_products_neon_v2';
+const LEGACY_CACHE_KEY = 'mixpoint_products_neon_v1';
 
 function getCachedProducts(): Product[] {
   try {
@@ -166,6 +166,8 @@ export function useProducts() {
                 badge_carrusel: p.badge_carrusel || undefined,
                 orden_carrusel: Number(p.orden_carrusel) || 0,
                 precio_oferta: numVal(p.precio_oferta),
+                total_pedidos: Number(p.total_pedidos) || 0,
+                total_cantidad_pedida: Number(p.total_cantidad_pedida) || 0,
                 precios: p.precios || (esUnidad
                   ? {
                       kg: 0,
@@ -232,6 +234,8 @@ export function useProducts() {
                 badge_carrusel: p.badge_carrusel || undefined,
                 orden_carrusel: Number(p.orden_carrusel) || 0,
                 precio_oferta: numVal(p.precio_oferta),
+                total_pedidos: Number(p.total_pedidos) || 0,
+                total_cantidad_pedida: Number(p.total_cantidad_pedida) || 0,
                 precios: esUnidad
                   ? {
                       kg: 0,

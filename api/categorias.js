@@ -2,6 +2,29 @@ import { neon } from '@neondatabase/serverless';
 
 const DEFAULT_DATABASE_URL = 'postgresql://neondb_owner:npg_r6XklViWbA7z@ep-billowing-resonance-axkinkbe-pooler.c-4.us-east-2.aws.neon.tech/neondb?sslmode=require';
 
+const DEFAULT_CATEGORY_COVERS = {
+  'frutos-secos': '/assets/categorias/frutos-secos.jpg',
+  'frutas-desecadas': '/assets/categorias/frutos-secos.jpg',
+  mixes: '/assets/categorias/mixes.jpg',
+  'mix-snacks': '/assets/categorias/mixes.jpg',
+  snacks: '/assets/categorias/snacks.jpg',
+  legumbres: '/assets/categorias/legumbres.jpg',
+  semillas: '/assets/categorias/semillas.jpg',
+  cereales: '/assets/categorias/cereales.jpg',
+  harinas: '/assets/categorias/harinas.jpg',
+  condimentos: '/assets/categorias/condimentos.jpg',
+  reposteria: '/assets/categorias/reposteria.jpg',
+  'reposteria-sin-tilde': '/assets/categorias/reposteria-sin-tilde.jpg',
+  'chocolates-sin-tacc': '/assets/categorias/chocolates-sin-tacc.jpg',
+  azucares: '/assets/categorias/azucares.jpg',
+  'azucares-sin-tilde': '/assets/categorias/azucares.jpg',
+  aceites: '/assets/categorias/aceites.jpg',
+  herboristeria: '/assets/categorias/herboristeria.jpg',
+  suplementos: '/assets/categorias/suplementos.jpg',
+  otros: '/assets/categorias/otros.jpg',
+  varios: '/assets/categorias/varios.jpg',
+};
+
 function slugify(str) {
   return String(str || '')
     .normalize('NFD')
@@ -74,9 +97,10 @@ export default async function handler(req, res) {
       const slug = (row.slug && String(row.slug).trim()) || slugify(row.nombre);
       if (!slug) continue;
 
-      const imagenPortada = row.imagen_portada && String(row.imagen_portada).trim()
+      const rawImagenPortada = row.imagen_portada && String(row.imagen_portada).trim()
         ? String(row.imagen_portada).trim()
         : null;
+      const imagenPortada = rawImagenPortada || DEFAULT_CATEGORY_COVERS[slug] || null;
       const orden = Number(row.orden) || 0;
       const total = Number(row.total_productos) || 0;
 
@@ -130,7 +154,7 @@ export default async function handler(req, res) {
           id: 0,
           nombre: 'Varios',
           slug: 'varios',
-          imagen_portada: null,
+          imagen_portada: DEFAULT_CATEGORY_COVERS.varios,
           orden: 999,
           total_productos: nullTotal,
         });

@@ -5,6 +5,8 @@ import { useCartContext } from '../context/CartContext';
 import { HeroSlider } from '../components/HeroSlider';
 import { ProductCard } from '../components/ProductCard';
 import { FeaturedCarousel } from '../components/FeaturedCarousel';
+import { GoogleReviewsSection } from '../components/GoogleReviewsSection';
+import { normalizarTexto } from '../utils/slug';
 import { WHATSAPP_NUMERO, WHATSAPP_DISPLAY } from '../config/constants';
 
 const CATEGORIAS_RAPIDAS = [
@@ -31,20 +33,37 @@ export function Home() {
     document.title = 'Mix Point | Distribuidora Mayorista de Frutos Secos y Alimentos Naturales';
   }, []);
 
-  // Filtrado reactivo en tiempo real para la sección de catálogo
+  // Filtrado reactivo y ordenamiento por los más pedidos de la tienda
   const productosFiltrados = useMemo(() => {
-    return products.filter((p) => {
-      const matchCat =
-        categoriaActiva === 'Todos' ||
-        (p.categoria && p.categoria.toLowerCase().includes(categoriaActiva.toLowerCase()));
+    const catNorm = normalizarTexto(categoriaActiva);
+    const textoNorm = normalizarTexto(filtroTexto);
 
-      const matchTexto =
-        !filtroTexto.trim() ||
-        p.nombre.toLowerCase().includes(filtroTexto.toLowerCase()) ||
-        (p.descripcion && p.descripcion.toLowerCase().includes(filtroTexto.toLowerCase()));
+    return products
+      .filter((p) => {
+        const matchCat =
+          categoriaActiva === 'Todos' ||
+          (p.categoria && normalizarTexto(p.categoria).includes(catNorm));
 
-      return matchCat && matchTexto;
-    });
+        const matchTexto =
+          !textoNorm ||
+          normalizarTexto(p.nombre).includes(textoNorm) ||
+          (p.descripcion && normalizarTexto(p.descripcion).includes(textoNorm));
+
+        return matchCat && matchTexto;
+      })
+      .sort((a, b) => {
+        const pedidosDiff = (b.total_pedidos ?? 0) - (a.total_pedidos ?? 0);
+        if (pedidosDiff !== 0) return pedidosDiff;
+
+        const cantidadDiff = (b.total_cantidad_pedida ?? 0) - (a.total_cantidad_pedida ?? 0);
+        if (cantidadDiff !== 0) return cantidadDiff;
+
+        const destacadoDiff =
+          Number(Boolean(b.destacado_carrusel)) - Number(Boolean(a.destacado_carrusel));
+        if (destacadoDiff !== 0) return destacadoDiff;
+
+        return a.nombre.localeCompare(b.nombre, 'es');
+      });
   }, [products, categoriaActiva, filtroTexto]);
 
   // Tomamos los primeros 12 para la vista rápida de la Home
@@ -72,7 +91,7 @@ export function Home() {
             </div>
             <div>
               <h3 className="text-xs md:text-sm font-bold text-gray-900 uppercase tracking-tight">
-                Pedido Mínimo $20.000
+                Sin Compra Mínima
               </h3>
               <p className="text-[11px] md:text-xs text-gray-500 line-clamp-1">
                 Precios mayoristas directos
@@ -151,7 +170,7 @@ export function Home() {
               Nuestros Productos por Mayor
             </h2>
             <p className="text-sm md:text-base text-gray-500 mt-1">
-              Seleccioná el formato que necesitás (1kg, 5kg, 10kg, 25kg) y agregalo directo a tu pedido.
+              Ordenados por los más pedidos de nuestra tienda. Seleccioná el formato que necesitás (1kg, 5kg, 10kg, 25kg) y agregalo directo a tu pedido.
             </p>
           </div>
 
@@ -237,7 +256,10 @@ export function Home() {
         )}
       </section>
 
-      {/* 5. SECCIÓN B2B: ABASTECIMIENTO A DIETÉTICAS, GASTRONOMÍA & COMERCIOS */}
+      {/* 5. RESEÑAS REALES DE GOOGLE */}
+      <GoogleReviewsSection />
+
+      {/* 6. SECCIÓN B2B: ABASTECIMIENTO A DIETÉTICAS, GASTRONOMÍA & COMERCIOS */}
       <section className="w-full bg-[#1b2e24] text-white py-14 px-4">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
           <div>

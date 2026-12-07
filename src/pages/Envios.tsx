@@ -44,14 +44,6 @@ export function Envios() {
         </div>
 
         <div className="info-card info-card--guarantee" style={{ marginTop: '30px' }}>
-          <span className="info-icon">📋</span>
-          <h3>Pedido Mínimo: $20.000</h3>
-          <p>
-            Para sostener nuestros precios mayoristas directos, el monto mínimo de compra en la tienda es de $20.000.
-          </p>
-        </div>
-
-        <div className="info-card info-card--guarantee" style={{ marginTop: '16px' }}>
           <span className="info-icon">💰</span>
           <h3>Garantía de Satisfacción 100%</h3>
           <p>

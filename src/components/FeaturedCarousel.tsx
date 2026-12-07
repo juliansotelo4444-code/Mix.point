@@ -25,45 +25,38 @@ export function FeaturedCarousel({
   subtitle = "Los frutos secos y mixes más pedidos con precios oficiales directos de origen."
 }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const [isPaused, setIsPaused] = useState(false);
+  const isHoveredRef = useRef(false);
   const isInteractingRef = useRef(false);
+  const isDraggingRef = useRef(false);
+  const isModalOpenRef = useRef(false);
+  const isManualSmoothRef = useRef(false);
+  const didDragRef = useRef(false);
+  const dragStartXRef = useRef(0);
+  const dragStartScrollLeftRef = useRef(0);
+  const fractionalAccRef = useRef(0);
   const resumeTimeoutRef = useRef<number | null>(null);
+  const smoothTimeoutRef = useRef<number | null>(null);
+  const addedTimeoutRef = useRef<number | null>(null);
 
+  const [isDragging, setIsDragging] = useState(false);
   // Estado para el modal de detalle / compra rápida al hacer clic en una tarjeta
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [agregadoId, setAgregadoId] = useState<number | null>(null);
 
-  const handleQuickAdd = (product: Product, precioReal: number, e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    const esUnidad = product.tipoVenta === 'unidad';
-    const escala: keyof Precios = esUnidad
-      ? 'unidad'
-      : (product.precios.kg ?? 0) > 0
-      ? 'kg'
-      : (Object.keys(product.precios) as Array<keyof Precios>).find(
-          (k) => (product.precios[k] ?? 0) > 0
-        ) || 'kg';
-
-    // Si tiene precio promocional, lo reflejamos en el producto añadido al carrito
-    let productoFinal = product;
-    if (precioReal && precioReal > 0) {
-      productoFinal = {
-        ...product,
-        precios: {
-          ...product.precios,
-          [escala]: precioReal,
-        },
-      };
+  useEffect(() => {
+    isModalOpenRef.current = Boolean(selectedProduct);
+    if (selectedProduct) {
+      fractionalAccRef.current = 0;
     }
+  }, [selectedProduct]);
 
-    addToCart(productoFinal, escala, 1);
-    setAgregadoId(product.id);
-    setTimeout(() => {
-      setAgregadoId(null);
-    }, 1400);
-  };
+  useEffect(() => {
+    return () => {
+      if (resumeTimeoutRef.current) window.clearTimeout(resumeTimeoutRef.current);
+      if (smoothTimeoutRef.current) window.clearTimeout(smoothTimeoutRef.current);
+      if (addedTimeoutRef.current) window.clearTimeout(addedTimeoutRef.current);
+    };
+  }, []);
 
   // 1. Filtramos y preparamos los productos destacados respetando fielmente la base de datos de gestión
   const offerItems: OfferProductItem[] = useMemo(() => {
@@ -74,7 +67,7 @@ export function FeaturedCarousel({
       .filter((p) => Boolean(p.destacado_carrusel))
       .sort((a, b) => (a.orden_carrusel ?? 0) - (b.orden_carrusel ?? 0));
 
-    let picked: Product[] = [...dinamicos];
+    const picked: Product[] = [...dinamicos];
 
     // Si aún no hay configurados en la base o hay menos de 4, completamos con los insignia de respaldo
     if (picked.length < 4) {
@@ -108,16 +101,16 @@ export function FeaturedCarousel({
       const precioReal = tieneOferta ? product.precio_oferta! : precioBase;
       const precioOriginal = tieneOferta ? precioBase : undefined;
 
-      // Limpiamos y formateamos el nombre en mayúsculas
-      let nombreLimpio = product.nombre
+      // Limpiamos y formateamos el nombre
+      const nombreLimpio = product.nombre
         .replace(/2026/g, '')
         .replace(/Nacionales/gi, '')
         .replace(/Mariposa/gi, '')
         .trim();
 
-      const tituloDisplay = nombreLimpio;
+      const tituloDisplay = nombreLimpio || product.nombre;
 
-      // Precio mayorista por kilo si existe cargado (escala 5kg o 10kg)
+      // Precio mayorista por kilo/unidad si existe cargado (escala 5kg o 10kg)
       const precioMayorista = product.precios.cincoKg || product.precios.diezKg;
 
       const defaultBadges = ['🔥 MÁS PEDIDO', '⭐ DESTACADO', '🌿 SELECCIÓN', '✨ PREMIUM', '📦 MAYORISTA'];
@@ -134,32 +127,117 @@ export function FeaturedCarousel({
     });
   }, [products]);
 
+  const repeatCount = offerItems.length < 6 ? 3 : 2;
+
   // Duplicamos los elementos para lograr un marquee horizontal infinito y sin cortes
   const marqueeItems = useMemo(() => {
     if (offerItems.length === 0) return [];
-    return [...offerItems, ...offerItems];
-  }, [offerItems]);
+    const repeated: OfferProductItem[] = [];
+    for (let i = 0; i < repeatCount; i += 1) {
+      repeated.push(...offerItems);
+    }
+    return repeated;
+  }, [offerItems, repeatCount]);
 
-  // 2. Loop continuo suave con requestAnimationFrame y delta-time (60fps/120fps constante)
+  // Helper para que modal y compra rápida reflejen siempre el precio promocional activo
+  const getEffectiveProduct = useCallback((item: OfferProductItem): Product => {
+    if (!item.precioOriginal || item.precioReal <= 0) {
+      return item.product;
+    }
+
+    const esUnidad = item.product.tipoVenta === 'unidad';
+    const escala: keyof Precios = esUnidad
+      ? 'unidad'
+      : (item.product.precios.kg ?? 0) > 0
+      ? 'kg'
+      : (Object.keys(item.product.precios) as Array<keyof Precios>).find(
+          (k) => (item.product.precios[k] ?? 0) > 0
+        ) || 'kg';
+
+    return {
+      ...item.product,
+      precios: {
+        ...item.product.precios,
+        [escala]: item.precioReal,
+      },
+    };
+  }, []);
+
+  const handleQuickAdd = (item: OfferProductItem, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const effectiveProduct = getEffectiveProduct(item);
+    const esUnidad = effectiveProduct.tipoVenta === 'unidad';
+    const escala: keyof Precios = esUnidad
+      ? 'unidad'
+      : (effectiveProduct.precios.kg ?? 0) > 0
+      ? 'kg'
+      : (Object.keys(effectiveProduct.precios) as Array<keyof Precios>).find(
+          (k) => (effectiveProduct.precios[k] ?? 0) > 0
+        ) || 'kg';
+
+    addToCart(effectiveProduct, escala, 1);
+    setAgregadoId(effectiveProduct.id);
+    if (addedTimeoutRef.current) window.clearTimeout(addedTimeoutRef.current);
+    addedTimeoutRef.current = window.setTimeout(() => {
+      setAgregadoId(null);
+    }, 1400);
+  };
+
+  // Medición exacta del ancho de 1 ciclo completo usando offsets reales del DOM
+  const getLoopWidth = useCallback((): number => {
+    const el = trackRef.current;
+    if (!el || offerItems.length === 0) return 0;
+    const first = el.children[0] as HTMLElement | undefined;
+    const secondSetFirst = el.children[offerItems.length] as HTMLElement | undefined;
+    if (first && secondSetFirst) {
+      const span = secondSetFirst.offsetLeft - first.offsetLeft;
+      if (span > 0) return span;
+    }
+    return el.scrollWidth / repeatCount;
+  }, [offerItems.length, repeatCount]);
+
+  // 2. Loop continuo suave con acumulador sub-píxel y delta-time acotado
   useEffect(() => {
     const el = trackRef.current;
     if (!el || marqueeItems.length === 0) return;
 
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) return;
+
     let animId: number;
     let lastTime: number | null = null;
-    const pixelsPerSecond = 32;
+    const pixelsPerSecond = 36;
 
     const step = (time: number) => {
       if (lastTime === null) lastTime = time;
-      const delta = (time - lastTime) / 1000;
+      const delta = Math.min(Math.max((time - lastTime) / 1000, 0), 0.05);
       lastTime = time;
 
-      if (!isPaused && !isInteractingRef.current && el) {
-        el.scrollLeft += pixelsPerSecond * delta;
-
-        const halfWidth = el.scrollWidth / 2;
-        if (el.scrollLeft >= halfWidth) {
-          el.scrollLeft -= halfWidth;
+      if (
+        !isHoveredRef.current &&
+        !isInteractingRef.current &&
+        !isDraggingRef.current &&
+        !isModalOpenRef.current &&
+        !isManualSmoothRef.current &&
+        el
+      ) {
+        const loopWidth = getLoopWidth();
+        if (loopWidth > 0 && el.scrollWidth > el.clientWidth + 2) {
+          fractionalAccRef.current += pixelsPerSecond * delta;
+          const wholePx = Math.trunc(fractionalAccRef.current);
+          if (wholePx !== 0) {
+            el.scrollLeft += wholePx;
+            fractionalAccRef.current -= wholePx;
+          }
+          if (el.scrollLeft >= loopWidth) {
+            el.scrollLeft -= loopWidth;
+          }
         }
       }
 
@@ -171,12 +249,12 @@ export function FeaturedCarousel({
     return () => {
       cancelAnimationFrame(animId);
     };
-  }, [isPaused, marqueeItems.length]);
+  }, [marqueeItems.length, getLoopWidth]);
 
-  // Manejo de eventos táctiles para pausar durante el toque y reanudar tras 3.5 segundos
+  // Manejo de eventos táctiles para pausar durante el toque y reanudar tras 3 segundos
   const handleTouchStart = () => {
     isInteractingRef.current = true;
-    setIsPaused(true);
+    fractionalAccRef.current = 0;
     if (resumeTimeoutRef.current) window.clearTimeout(resumeTimeoutRef.current);
   };
 
@@ -184,30 +262,116 @@ export function FeaturedCarousel({
     if (resumeTimeoutRef.current) window.clearTimeout(resumeTimeoutRef.current);
     resumeTimeoutRef.current = window.setTimeout(() => {
       isInteractingRef.current = false;
-      setIsPaused(false);
-    }, 3500);
+    }, 3000);
   };
 
-  // Desplazamiento manual mediante flechas de navegación
+  // Soporte real de arrastre con mouse en desktop
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    if ((e.target as HTMLElement).closest('button')) return;
+    const el = trackRef.current;
+    if (!el) return;
+
+    isDraggingRef.current = true;
+    didDragRef.current = false;
+    dragStartXRef.current = e.clientX;
+    dragStartScrollLeftRef.current = el.scrollLeft;
+    fractionalAccRef.current = 0;
+    setIsDragging(true);
+    if (resumeTimeoutRef.current) window.clearTimeout(resumeTimeoutRef.current);
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isDraggingRef.current) return;
+    const el = trackRef.current;
+    if (!el) return;
+
+    const dx = e.clientX - dragStartXRef.current;
+    if (Math.abs(dx) > 6) {
+      didDragRef.current = true;
+    }
+
+    let nextScrollLeft = dragStartScrollLeftRef.current - dx;
+    const loopWidth = getLoopWidth();
+
+    if (loopWidth > 0) {
+      if (nextScrollLeft < 0) {
+        nextScrollLeft += loopWidth;
+        dragStartXRef.current = e.clientX;
+        dragStartScrollLeftRef.current = nextScrollLeft;
+      } else if (nextScrollLeft >= loopWidth) {
+        nextScrollLeft -= loopWidth;
+        dragStartXRef.current = e.clientX;
+        dragStartScrollLeftRef.current = nextScrollLeft;
+      }
+    }
+
+    el.scrollLeft = nextScrollLeft;
+  };
+
+  const stopDragging = () => {
+    if (!isDraggingRef.current) return;
+    isDraggingRef.current = false;
+    setIsDragging(false);
+
+    if (didDragRef.current) {
+      window.setTimeout(() => {
+        didDragRef.current = false;
+      }, 0);
+    }
+  };
+
+  // Wrap silencioso ante swipe manual en mobile cuando se acerca a los bordes
+  const handleTrackScroll = () => {
+    const el = trackRef.current;
+    if (!el || isManualSmoothRef.current || isDraggingRef.current) return;
+
+    const loopWidth = getLoopWidth();
+    if (loopWidth <= 0) return;
+
+    if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 2) {
+      el.scrollLeft -= loopWidth;
+    } else if (isInteractingRef.current && el.scrollLeft <= 2) {
+      el.scrollLeft += loopWidth;
+    }
+  };
+
+  // Desplazamiento manual infinito mediante flechas de navegación
   const scrollManual = useCallback((direction: 'left' | 'right') => {
     const el = trackRef.current;
     if (!el) return;
 
-    setIsPaused(true);
     isInteractingRef.current = true;
+    isManualSmoothRef.current = true;
+    fractionalAccRef.current = 0;
 
     const card = el.querySelector<HTMLElement>('.offer-card');
-    const stepOffset = card ? card.offsetWidth + 18 : 260;
-    const offset = direction === 'left' ? -stepOffset : stepOffset;
+    const styles = window.getComputedStyle(el);
+    const gap = parseFloat(styles.columnGap || styles.gap) || 16;
+    const stepOffset = card ? card.offsetWidth + gap : 260;
+    const loopWidth = getLoopWidth();
 
+    if (loopWidth > 0) {
+      if (direction === 'left' && el.scrollLeft < stepOffset) {
+        el.scrollLeft += loopWidth;
+      } else if (direction === 'right' && el.scrollLeft + el.clientWidth + stepOffset >= el.scrollWidth) {
+        el.scrollLeft -= loopWidth;
+      }
+    }
+
+    const offset = direction === 'left' ? -stepOffset : stepOffset;
     el.scrollBy({ left: offset, behavior: 'smooth' });
+
+    if (smoothTimeoutRef.current) window.clearTimeout(smoothTimeoutRef.current);
+    smoothTimeoutRef.current = window.setTimeout(() => {
+      isManualSmoothRef.current = false;
+    }, 550);
 
     if (resumeTimeoutRef.current) window.clearTimeout(resumeTimeoutRef.current);
     resumeTimeoutRef.current = window.setTimeout(() => {
       isInteractingRef.current = false;
-      setIsPaused(false);
-    }, 4500);
-  }, []);
+    }, 3500);
+  }, [getLoopWidth]);
 
   if (offerItems.length === 0) return null;
 
@@ -231,9 +395,13 @@ export function FeaturedCarousel({
           {/* CONTENEDOR DEL TRACK CON FLECHAS FLOTANTES */}
           <div
             className="offers-carousel-wrapper"
-            onMouseEnter={() => setIsPaused(true)}
+            onMouseEnter={() => {
+              isHoveredRef.current = true;
+              fractionalAccRef.current = 0;
+            }}
             onMouseLeave={() => {
-              if (!isInteractingRef.current) setIsPaused(false);
+              isHoveredRef.current = false;
+              stopDragging();
             }}
           >
             {/* Flecha Izquierda Desktop */}
@@ -248,23 +416,33 @@ export function FeaturedCarousel({
 
             {/* TRACK DESLIZABLE INFINITO */}
             <div
-              className="offers-carousel-track"
+              className={`offers-carousel-track ${isDragging ? 'offers-carousel-track--dragging' : ''}`}
               ref={trackRef}
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
               onTouchCancel={handleTouchEnd}
+              onMouseDown={handleMouseDown}
+              onMouseMove={handleMouseMove}
+              onMouseUp={stopDragging}
+              onScroll={handleTrackScroll}
             >
               {marqueeItems.map((item, idx) => (
                 <article
                   key={`${item.product.id}-${idx}`}
                   className="offer-card"
-                  onClick={() => setSelectedProduct(item.product)}
+                  onClick={() => {
+                    if (didDragRef.current) {
+                      didDragRef.current = false;
+                      return;
+                    }
+                    setSelectedProduct(getEffectiveProduct(item));
+                  }}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      setSelectedProduct(item.product);
+                      setSelectedProduct(getEffectiveProduct(item));
                     }
                   }}
                   aria-label={`${item.tituloDisplay} a $${item.precioReal.toLocaleString('es-AR')}`}
@@ -280,8 +458,9 @@ export function FeaturedCarousel({
                       src={item.product.imagen || '/assets/Flyer-mix-point.png'}
                       alt={item.product.nombre}
                       className="offer-card-img"
-                      loading="lazy"
+                      loading="eager"
                       decoding="async"
+                      draggable={false}
                       onError={(e) => {
                         const target = e.target as HTMLImageElement;
                         target.onerror = null;
@@ -312,7 +491,7 @@ export function FeaturedCarousel({
 
                     {item.precioMayorista && item.precioMayorista < item.precioReal && (
                       <span className="offer-card-wholesale-hint">
-                        Bulto: ${item.precioMayorista.toLocaleString('es-AR')}/kg
+                        Bulto: ${item.precioMayorista.toLocaleString('es-AR')}{item.product.tipoVenta === 'unidad' ? ' c/u' : '/kg'}
                       </span>
                     )}
 
@@ -321,7 +500,7 @@ export function FeaturedCarousel({
                       <button
                         type="button"
                         className={`offer-btn-add ${agregadoId === item.product.id ? 'offer-btn-add--added' : ''}`}
-                        onClick={(e) => handleQuickAdd(item.product, item.precioReal, e)}
+                        onClick={(e) => handleQuickAdd(item, e)}
                         disabled={agregadoId === item.product.id}
                         aria-label={`Agregar ${item.tituloDisplay} al carrito`}
                       >
@@ -348,7 +527,7 @@ export function FeaturedCarousel({
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
-                          setSelectedProduct(item.product);
+                          setSelectedProduct(getEffectiveProduct(item));
                         }}
                       >
                         Ver opciones / bulto →

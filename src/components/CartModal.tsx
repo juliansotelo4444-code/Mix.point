@@ -3,7 +3,6 @@ import { useCartContext } from '../context/CartContext';
 import { CheckoutModal } from './CheckoutModal';
 import { calcularPrecioUnitario, getEscalaLabel } from '../utils/precios';
 import { getProductImage } from '../utils/productImages';
-import { PEDIDO_MINIMO } from '../config/constants';
 
 export function CartModal() {
   const {
@@ -42,10 +41,6 @@ export function CartModal() {
   };
 
   if (!showCart) return null;
-
-  const porcentajePedido = Math.min(100, Math.round((cartTotal / PEDIDO_MINIMO) * 100));
-  const cumplePedidoMinimo = cartTotal >= PEDIDO_MINIMO;
-  const faltaParaMinimo = Math.max(0, PEDIDO_MINIMO - cartTotal);
 
   const handleCompartirOCopiar = async () => {
     if (cart.length === 0) return;
@@ -91,28 +86,6 @@ export function CartModal() {
           <div className="cart-modal-header">
             <h2 className="cart-modal-title">Tu Carrito</h2>
             <button className="cart-modal-close" onClick={() => setShowCart(false)} aria-label="Cerrar carrito">✕</button>
-          </div>
-
-          {/* BARRA DE PROGRESO DE PEDIDO MÍNIMO */}
-          <div className="cart-shipping-progress-container">
-            <div className="cart-shipping-progress-header">
-              {cumplePedidoMinimo ? (
-                <span className="cart-shipping-free-msg">
-                  ✓ ¡Alcanzaste el pedido mínimo de ${PEDIDO_MINIMO.toLocaleString('es-AR')}! 📦
-                </span>
-              ) : (
-                <span className="cart-shipping-needed-msg">
-                  Te faltan <strong>${faltaParaMinimo.toLocaleString('es-AR')}</strong> para el <strong>Pedido Mínimo (${PEDIDO_MINIMO.toLocaleString('es-AR')})</strong>
-                </span>
-              )}
-              <span className="cart-shipping-pct">{porcentajePedido}%</span>
-            </div>
-            <div className="cart-shipping-progress-bar">
-              <div
-                className={`cart-shipping-progress-fill ${cumplePedidoMinimo ? 'cart-shipping-progress-fill--complete' : ''}`}
-                style={{ width: `${porcentajePedido}%` }}
-              />
-            </div>
           </div>
 
           {cart.length === 0 ? (
@@ -270,24 +243,12 @@ export function CartModal() {
             )}
             <p className="cart-modal-total">Total: <span className="gold-text">${totalConDescuento.toLocaleString('es-AR')}</span></p>
 
-            {cart.length > 0 && !cumplePedidoMinimo && (
-              <div className="min-alert">
-                ⚠️ El pedido mínimo es de <strong>${PEDIDO_MINIMO.toLocaleString('es-AR')}</strong>. Te faltan <strong>${faltaParaMinimo.toLocaleString('es-AR')}</strong> para poder finalizar tu pedido.
-              </div>
-            )}
-
             <button
               className="btn-whatsapp"
-              onClick={() => {
-                if (!cumplePedidoMinimo) return;
-                setShowCheckout(true);
-              }}
-              disabled={cart.length === 0 || !cumplePedidoMinimo}
-              style={!cumplePedidoMinimo && cart.length > 0 ? { opacity: 0.65, cursor: 'not-allowed' } : undefined}
+              onClick={() => setShowCheckout(true)}
+              disabled={cart.length === 0}
             >
-              {cart.length > 0 && !cumplePedidoMinimo
-                ? `Pedido Mínimo $${PEDIDO_MINIMO.toLocaleString('es-AR')}`
-                : 'Finalizar Pedido 📱'}
+              Finalizar Pedido 📱
             </button>
 
             <button

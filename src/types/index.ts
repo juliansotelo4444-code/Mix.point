@@ -33,6 +33,8 @@ export interface Product {
   badge_carrusel?: string;
   orden_carrusel?: number;
   precio_oferta?: number;
+  total_pedidos?: number;
+  total_cantidad_pedida?: number;
 }
 
 export interface CartItem extends Product {

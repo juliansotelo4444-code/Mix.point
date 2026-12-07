@@ -2143,11 +2143,11 @@ main {
 }
 
 .offers-nav-arrow--prev {
-  left: -12px;
+  left: 4px;
 }
 
 .offers-nav-arrow--next {
-  right: -12px;
+  right: 4px;
 }
 
 .offers-nav-arrow:hover {
@@ -2169,14 +2169,18 @@ main {
   display: flex;
   gap: 16px;
   overflow-x: auto;
+  scroll-behavior: auto;
+  touch-action: pan-x pan-y;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   padding: 12px 6px 18px;
   cursor: grab;
 }
 
+.offers-carousel-track--dragging,
 .offers-carousel-track:active {
   cursor: grabbing;
+  user-select: none;
 }
 
 .offers-carousel-track::-webkit-scrollbar {
@@ -2188,7 +2192,7 @@ main {
   .offers-carousel-track {
     padding: 10px 14vw 16px;
     gap: 12px;
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
     -webkit-overflow-scrolling: touch;
   }
 }
@@ -2273,6 +2277,8 @@ main {
   display: block;
   transition: transform 0.35s ease;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.05));
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .offer-card:hover .offer-card-img {

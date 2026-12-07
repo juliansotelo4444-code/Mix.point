@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useCartContext } from '../context/CartContext';
+import { RepeatOrderSuggestions } from './RepeatOrderSuggestions';
 import { calcularPrecioUnitario, getEscalaLabel } from '../utils/precios';
-import { PEDIDO_MINIMO } from '../config/constants';
 import {
   type DatosEntrega,
   DATOS_VACIOS,
@@ -17,7 +17,7 @@ interface Props {
 }
 
 export function CheckoutModal({ onConfirm, onClose, enviando }: Props) {
-  const { cart, cartTotal, descuentoCupon, totalConDescuento, cuponAplicado, sincronizarCarritoConDatos } = useCartContext();
+  const { cart, addToCart, descuentoCupon, totalConDescuento, cuponAplicado, sincronizarCarritoConDatos } = useCartContext();
   const [datos, setDatos] = useState<DatosEntrega>(cargarDatosGuardados);
   const [errores, setErrores] = useState<Partial<DatosEntrega>>({});
   const [recordar, setRecordar] = useState(true);
@@ -51,10 +51,6 @@ export function CheckoutModal({ onConfirm, onClose, enviando }: Props) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!validar()) return;
-    if (cartTotal < PEDIDO_MINIMO) {
-      alert(`El pedido mínimo es de $${PEDIDO_MINIMO.toLocaleString('es-AR')}.`);
-      return;
-    }
 
     if (recordar) {
       guardarDatosEntrega(datos);
@@ -235,14 +231,14 @@ export function CheckoutModal({ onConfirm, onClose, enviando }: Props) {
             Recordar mis datos en este dispositivo para el próximo pedido
           </label>
 
-          {cartTotal < PEDIDO_MINIMO && (
-            <div style={{ color: '#b45309', background: '#fef3c7', padding: '10px 14px', borderRadius: 8, fontSize: '0.85rem', marginBottom: 12, textAlign: 'center', fontWeight: 600 }}>
-              ⚠️ El pedido mínimo es de ${PEDIDO_MINIMO.toLocaleString('es-AR')}. Agregá más productos para continuar.
-            </div>
-          )}
+          <RepeatOrderSuggestions
+            telefono={datos.telefono}
+            cart={cart}
+            addToCart={addToCart}
+          />
 
-          <button type="submit" className="checkout-submit-btn" disabled={enviando || cartTotal < PEDIDO_MINIMO}>
-            {enviando ? 'Confirmando pedido...' : 'Confirmar pedido y continuar 📱'}
+          <button type="submit" className="checkout-submit-btn" disabled={enviando || cart.length === 0}>
+            {enviando ? 'Confirmando pedido...' : `Confirmar pedido ($${totalConDescuento.toLocaleString('es-AR')}) 📱`}
           </button>
 
           {hayDatosGuardados && (
