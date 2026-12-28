@@ -6,35 +6,43 @@ interface Slide {
   src: string;
   alt: string;
   link: string;
+  fit?: 'cover' | 'contain';
 }
 
 const SLIDES: Slide[] = [
   {
     id: 1,
+    src: '/banners/banner-bandeja-frutos-secos.jpg',
+    alt: 'Mix Point - Bandeja de Frutos Secos a $15.900 la Bandeja: Almendras, Castañas de Cajú, Pasas de Uva, Avellanas, Nueces y Maní Natural.',
+    link: '/catalogo',
+    fit: 'contain',
+  },
+  {
+    id: 2,
     src: '/banners/banner-mixes-chocolates.jpg',
     alt: 'Mix Point - ¡Los mejores mixes y chocolates! Ofertas imperdibles en Mix Pan Dulce, Mix Pan Dulce con Chocolate y Bandeja Mix Chocolatera.',
     link: '/catalogo',
   },
   {
-    id: 2,
+    id: 3,
     src: '/banners/banner-1.jpg',
     alt: 'Mix Point - Alimentos Saludables por Mayor. Venta mayorista, pago contra entrega y sin seña previa.',
     link: '/catalogo',
   },
   {
-    id: 3,
+    id: 4,
     src: '/banners/banner-2.jpg',
     alt: 'Mix Point - Los mixes que más rotan en tu local. Mix Patagonia, Premium, Económico, Cervecero y más.',
     link: '/catalogo?buscar=Mix',
   },
   {
-    id: 4,
+    id: 5,
     src: '/banners/banner-3.jpg',
     alt: 'Mix Point - Abastecé tu producción y mostrador. Calidad seleccionada y frescura garantizada.',
     link: '/catalogo',
   },
   {
-    id: 5,
+    id: 6,
     src: '/banners/banner-4.jpg',
     alt: 'Mix Point - Pedí sin seña y pagás contra entrega. Envíos en el día CABA y GBA.',
     link: '/catalogo',
@@ -113,14 +121,28 @@ export function HeroSlider() {
             >
               <Link
                 to={slide.link}
-                className="block w-full h-full focus:outline-none"
+                className="relative block w-full h-full overflow-hidden focus:outline-none"
                 tabIndex={isActive ? 0 : -1}
                 title={slide.alt}
               >
+                {slide.fit === 'contain' && (
+                  <img
+                    src={slide.src}
+                    alt=""
+                    aria-hidden="true"
+                    className="absolute inset-0 w-full h-full object-cover object-center scale-110 blur-xl brightness-75 pointer-events-none"
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                  />
+                )}
                 <img
                   src={slide.src}
                   alt={slide.alt}
-                  className="w-full h-full object-cover object-center"
+                  className={
+                    slide.fit === 'contain'
+                      ? 'relative z-10 w-full h-full object-contain object-center drop-shadow-2xl'
+                      : 'w-full h-full object-cover object-center'
+                  }
                   loading={index === 0 ? 'eager' : 'lazy'}
                   decoding="async"
                 />
