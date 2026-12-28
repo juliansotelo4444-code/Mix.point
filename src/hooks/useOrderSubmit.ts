@@ -27,7 +27,6 @@ export interface OrderExtrasPayload {
 interface SubmitResult {
   success: boolean;
   numeroPedido?: string;
-  horarioEntrega?: string;
   horaRegistro?: string;
   error?: string;
 }
@@ -52,7 +51,6 @@ export function useOrderSubmit() {
         direccion: datos.direccion,
         zona: datos.zona,
         metodoPago: datos.metodoPago || 'No especificado',
-        horarioEntrega: datos.horarioEntrega || 'A coordinar / Lo antes posible',
         notas: datos.notas?.trim() || '',
         productos,
         items,
@@ -83,7 +81,6 @@ export function useOrderSubmit() {
             return {
               success: true,
               numeroPedido: data.numeroPedido,
-              horarioEntrega: data.horarioEntrega,
               horaRegistro: data.horaRegistro,
             };
           }
@@ -103,7 +100,7 @@ export function useOrderSubmit() {
             direccion: datos.direccion,
             zona: datos.zona,
             metodoPago: datos.metodoPago || 'No especificado',
-            horarioEntrega: datos.horarioEntrega || 'A coordinar',
+            horarioEntrega: '',
             notas: datos.notas?.trim() || '',
             productos,
             total,
@@ -121,7 +118,6 @@ export function useOrderSubmit() {
       // 3. Si ambos fallan por cortes de red, permitir que continúe a WhatsApp para no perder la venta
       return {
         success: true,
-        horarioEntrega: datos.horarioEntrega || 'A coordinar / Lo antes posible',
       };
     } catch (err) {
       console.error('Error general al enviar pedido:', err);

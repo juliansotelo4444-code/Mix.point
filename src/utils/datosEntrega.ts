@@ -10,7 +10,6 @@ export interface DatosEntrega {
   direccion: string;
   zona: string;
   metodoPago?: string;
-  horarioEntrega?: string;
   notas?: string;
 }
 
@@ -24,7 +23,6 @@ export const DATOS_VACIOS: DatosEntrega = {
   direccion: '',
   zona: '',
   metodoPago: 'Transferencia bancaria',
-  horarioEntrega: 'Mañana (09:00 a 13:00 hs)',
   notas: '',
 };
 
@@ -46,7 +44,14 @@ export function getOrCreateCartSessionId(): string {
 export function cargarDatosGuardados(): DatosEntrega {
   try {
     const guardado = localStorage.getItem(CHECKOUT_STORAGE_KEY);
-    if (guardado) return { ...DATOS_VACIOS, ...JSON.parse(guardado) };
+    if (guardado) {
+      const parsed = JSON.parse(guardado);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        const rest = { ...(parsed as Record<string, unknown>) };
+        delete rest.horarioEntrega;
+        return { ...DATOS_VACIOS, ...rest } as DatosEntrega;
+      }
+    }
   } catch {
     // noop: navegación privada o localStorage bloqueado
   }

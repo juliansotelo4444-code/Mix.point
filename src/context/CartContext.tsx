@@ -262,7 +262,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const cuponMsg = (cuponAplicado && descuentoCupon > 0)
       ? `\n🎟️ Cupón aplicado (${cuponAplicado.codigo}): -$${descuentoCupon.toLocaleString('es-AR')}`
       : '';
-    const horarioMsg = datos.horarioEntrega ? `\n⏰ Horario preferido de entrega: ${datos.horarioEntrega}` : '';
     const pagoMsg = datos.metodoPago ? `\n💳 Método de pago: ${datos.metodoPago}` : '';
     const notasMsg = datos.notas?.trim() ? `\n📝 Aclaraciones: ${datos.notas.trim()}` : '';
     const horaMsg = resultado.horaRegistro ? `\n🕒 Pedido registrado: ${resultado.horaRegistro}` : '';
@@ -279,7 +278,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
       `Teléfono: ${datos.telefono}\n` +
       `Dirección: ${datos.direccion}\n` +
       `Zona: ${datos.zona}` +
-      horarioMsg +
       pagoMsg +
       notasMsg +
       horaMsg;

@@ -61,8 +61,8 @@ export default async function handler(req, res) {
     const maxNum = (maxResult[0] && maxResult[0].max_num) ? parseInt(maxResult[0].max_num, 10) : 154;
     const nuevoNumero = 'MP-' + String(maxNum + 1).padStart(4, '0');
 
-    // 2. Determinar horario y momento exacto del pedido (Zona Horaria Argentina)
-    const horarioEntregaVal = String(horarioEntrega || '').trim() || 'A convenir / Lo antes posible';
+    // 2. Determinar momento exacto del pedido (Zona Horaria Argentina)
+    const horarioEntregaVal = String(horarioEntrega || '').trim();
 
     const nowArg = new Date();
     const horaArgStr = nowArg.toLocaleTimeString('es-AR', {
@@ -190,7 +190,8 @@ export default async function handler(req, res) {
     // 4. Emitir NOTIFICACIÓN automática en la tabla `notificaciones`
     try {
       const tituloNotif = `🛒 Nuevo Pedido Web: ${nuevoNumero}`;
-      const mensajeNotif = `Nuevo pedido de ${String(nombre).trim()} por $${totalNumerico.toLocaleString('es-AR')} recibido el ${momentoPedido}. Franja de entrega: ${horarioEntregaVal}. Tel: ${String(telefono || '').trim()}. Zona: ${String(zona || '').trim()}.`;
+      const franjaTxt = horarioEntregaVal ? ` Franja de entrega: ${horarioEntregaVal}.` : '';
+      const mensajeNotif = `Nuevo pedido de ${String(nombre).trim()} por $${totalNumerico.toLocaleString('es-AR')} recibido el ${momentoPedido}.${franjaTxt} Tel: ${String(telefono || '').trim()}. Zona: ${String(zona || '').trim()}.`;
 
       await sql.query(
         "INSERT INTO notificaciones (tipo, titulo, mensaje, nivel, referencia_tipo, referencia_id, leida, created_at) VALUES ('pedido_web', $1, $2, 'info', 'pedido_web', $3, false, NOW())",
@@ -248,7 +249,7 @@ export default async function handler(req, res) {
         `• Total: *$${totalNumerico.toLocaleString('es-AR')}*\n` +
         (telefono ? `• Teléfono: ${String(telefono).trim()}\n` : '') +
         (direccion ? `• Entrega: ${String(direccion).trim()} ${zona ? '(' + String(zona).trim() + ')' : ''}\n` : '') +
-        `• Horario: ${horarioEntregaVal}\n` +
+        (horarioEntregaVal ? `• Horario: ${horarioEntregaVal}\n` : '') +
         `• Pago: ${String(metodoPago || 'No especificado').trim()}\n` +
         prodText +
         (notasConCupon ? `\n📝 *Notas:* ${notasConCupon}\n` : '') +
@@ -297,7 +298,7 @@ export default async function handler(req, res) {
             numero: nuevoNumero,
             cliente: String(nombre).trim(),
             total: totalNumerico,
-            horarioEntrega: horarioEntregaVal,
+            ...(horarioEntregaVal ? { horarioEntrega: horarioEntregaVal } : {}),
             hora: momentoPedido,
             items: itemsArr
           })
@@ -311,7 +312,7 @@ export default async function handler(req, res) {
       success: true,
       numeroPedido: nuevoNumero,
       id: pedidoGuardado.id,
-      horarioEntrega: horarioEntregaVal,
+      ...(horarioEntregaVal ? { horarioEntrega: horarioEntregaVal } : {}),
       horaRegistro: momentoPedido,
       fecha: pedidoGuardado.created_at,
       mensaje: 'Pedido guardado y notificación emitida con éxito'
