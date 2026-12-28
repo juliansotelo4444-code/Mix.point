@@ -6,16 +6,14 @@ interface Slide {
   src: string;
   alt: string;
   link: string;
-  fit?: 'cover' | 'contain';
 }
 
 const SLIDES: Slide[] = [
   {
     id: 1,
-    src: '/banners/banner-bandeja-frutos-secos.jpg',
-    alt: 'Mix Point - Bandeja de Frutos Secos a $15.900 la Bandeja: Almendras, Castañas de Cajú, Pasas de Uva, Avellanas, Nueces y Maní Natural.',
+    src: '/banners/banner-bandejas.jpg',
+    alt: 'Mix Point - Nuestras Bandejas ¡Ideales para compartir y regalar! Bandeja de Frutos Secos $15.900 y Bandeja Mix Chocolatera $13.900.',
     link: '/catalogo',
-    fit: 'contain',
   },
   {
     id: 2,
@@ -121,28 +119,14 @@ export function HeroSlider() {
             >
               <Link
                 to={slide.link}
-                className="relative block w-full h-full overflow-hidden focus:outline-none"
+                className="block w-full h-full focus:outline-none"
                 tabIndex={isActive ? 0 : -1}
                 title={slide.alt}
               >
-                {slide.fit === 'contain' && (
-                  <img
-                    src={slide.src}
-                    alt=""
-                    aria-hidden="true"
-                    className="absolute inset-0 w-full h-full object-cover object-center scale-110 blur-xl brightness-75 pointer-events-none"
-                    loading={index === 0 ? 'eager' : 'lazy'}
-                    decoding="async"
-                  />
-                )}
                 <img
                   src={slide.src}
                   alt={slide.alt}
-                  className={
-                    slide.fit === 'contain'
-                      ? 'relative z-10 w-full h-full object-contain object-center drop-shadow-2xl'
-                      : 'w-full h-full object-cover object-center'
-                  }
+                  className="w-full h-full object-cover object-center"
                   loading={index === 0 ? 'eager' : 'lazy'}
                   decoding="async"
                 />
