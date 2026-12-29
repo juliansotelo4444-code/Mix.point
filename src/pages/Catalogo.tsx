@@ -267,7 +267,6 @@ export function Catalogo() {
             texto="¿Precisás cotización por pallets, bultos cerrados o grandes volúmenes?"
             linkTexto="Contactá a nuestro equipo comercial mayorista"
             to="/contacto"
-            icono="📦"
           />
         </div>
       </div>
@@ -316,10 +315,13 @@ export function Catalogo() {
             {/* Buscador interno */}
             <div className="relative flex-1">
               <span
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7a7268] pointer-events-none"
                 aria-hidden="true"
               >
-                🔍
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
               </span>
               <input
                 type="text"
@@ -469,8 +471,17 @@ export function Catalogo() {
 
         {!productsLoading && !productsError && productosOrdenados.length === 0 && (
           <div className="bg-white rounded-2xl border border-[#e2d9cc] p-10 text-center shadow-sm">
-            <span className="text-4xl block mb-2" aria-hidden="true">🌿</span>
-            <p className="text-lg font-bold text-gray-900 mb-1">
+            <div
+              className="w-12 h-12 rounded-2xl bg-[#FAF8F5] border border-[#E6DFD3] text-[#1B4332] flex items-center justify-center mx-auto mb-3 shadow-sm"
+              aria-hidden="true"
+            >
+              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+                <path d="M8 11h6" />
+              </svg>
+            </div>
+            <p className="text-lg font-bold text-[#163327] mb-1">
               No encontramos productos con ese criterio
             </p>
             <p className="text-sm text-gray-600 mb-6">
@@ -547,7 +558,6 @@ export function Catalogo() {
             texto="¿Precisás cotización por pallets, bultos cerrados o grandes volúmenes?"
             linkTexto="Contactá a nuestro equipo comercial mayorista"
             to="/contacto"
-            icono="📦"
           />
         </div>
       </div>

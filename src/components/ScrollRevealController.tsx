@@ -12,7 +12,6 @@ export function ScrollRevealController() {
     // Elementos que deben animarse al aparecer en pantalla
     const selectors = [
       'section:not(.hero-premium):not(.hero-nosotros):not(.social-bar-top)',
-      '.product-card',
       '.feature-item',
       '.nosotros-card',
       '.social-card',

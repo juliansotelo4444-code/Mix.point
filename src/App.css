@@ -67,7 +67,7 @@
 html, body {
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100vw;
 }
 
@@ -4085,7 +4085,8 @@ main {
     display: none !important;
   }
   .cart-fab,
-  .wa-float-container {
+  .wa-float-container,
+  .desktop-float-only {
     display: none !important; /* Reemplazados por la barra inferior fija en celular */
   }
   body {

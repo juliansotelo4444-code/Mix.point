@@ -8,7 +8,7 @@ export function CartButton() {
   return (
     <button
       onClick={() => setShowCart(true)}
-      className="fixed bottom-5 left-5 z-40 flex items-center gap-2 bg-[#1b2e24] hover:bg-[#76A33E] text-white px-4 py-3 rounded-full shadow-xl transition-all duration-200 hover:scale-105 active:scale-95"
+      className="fixed bottom-5 left-5 z-40 flex items-center gap-2 bg-[#1b2e24] hover:bg-[#76A33E] text-white px-4 py-3 rounded-full shadow-xl transition-all duration-200 hover:scale-105 active:scale-95 desktop-float-only"
       aria-label={`Ver carrito, ${cartCount} ${cartCount === 1 ? 'producto' : 'productos'}`}
     >
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">

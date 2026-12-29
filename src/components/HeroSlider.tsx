@@ -135,6 +135,12 @@ export function HeroSlider() {
           );
         })}
 
+        {/* Degradado inferior sutil para proteger contraste de los controles */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/45 via-black/15 to-transparent z-10"
+        />
+
         {/* Flecha Lateral Izquierda */}
         <button
           onClick={(e) => {
@@ -163,16 +169,16 @@ export function HeroSlider() {
           </svg>
         </button>
 
-        {/* Indicadores de Posición (Dots) */}
-        <div className="absolute bottom-3 md:bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-black/35 backdrop-blur-md px-3 py-1.5 rounded-full">
+        {/* Indicadores de Posición (Barras discretas abajo a la derecha) */}
+        <div className="absolute bottom-2.5 md:bottom-3.5 right-3 md:right-5 z-20 flex items-center gap-1.5 bg-black/30 backdrop-blur-md px-2.5 py-1.5 rounded-full">
           {SLIDES.map((_, index) => (
             <button
               key={index}
               onClick={() => goToSlide(index)}
-              className={`transition-all duration-300 rounded-full ${
+              className={`transition-all duration-300 rounded-full h-1.5 ${
                 currentIndex === index
-                  ? 'w-7 h-2.5 bg-[#76A33E]'
-                  : 'w-2.5 h-2.5 bg-white/60 hover:bg-white'
+                  ? 'w-6 bg-[#76A33E]'
+                  : 'w-2 bg-white/70 hover:bg-white'
               }`}
               aria-label={`Ir al slide ${index + 1}`}
             />

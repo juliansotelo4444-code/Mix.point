@@ -63,7 +63,6 @@ export function Nosotros() {
         texto="¿Querés conocer toda nuestra variedad de frutos y mixes?"
         linkTexto="Explorar el catálogo mayorista"
         to="/catalogo"
-        icono="✨"
       />
     </>
   );

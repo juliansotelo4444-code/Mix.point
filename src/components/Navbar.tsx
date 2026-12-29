@@ -178,7 +178,7 @@ export function Navbar() {
       <div
         role="listbox"
         aria-label="Sugerencias de búsqueda"
-        className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-white rounded-xl border border-gray-200 shadow-xl overflow-hidden max-h-[70vh] overflow-y-auto"
+        className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-white rounded-xl border border-gray-200 shadow-xl overflow-hidden max-h-[70vh] overflow-y-auto md:min-w-[320px]"
       >
         {sugerencias.length > 0 ? (
           <>
@@ -322,7 +322,7 @@ export function Navbar() {
         </div>
 
         {/* Centro / Derecha: Barra de Búsqueda Amplia */}
-        <div ref={desktopSearchRef} className="flex-1 max-w-xl mx-2 hidden sm:block relative">
+        <div ref={desktopSearchRef} className="flex-1 max-w-xl mx-2 hidden md:block relative">
           <form onSubmit={handleSearchSubmit} role="search" className="relative w-full">
             <button
               type="submit"
@@ -435,8 +435,8 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* 3. BUSCADOR EN MÓVILES (Fila extra para pantallas pequeñas) */}
-      <div ref={mobileSearchRef} className="sm:hidden px-4 pb-3 pt-1 border-t border-gray-100 relative">
+      {/* 3. BUSCADOR EN MÓVILES Y TABLETS (Fila extra debajo del encabezado) */}
+      <div ref={mobileSearchRef} className="md:hidden px-4 pb-3 pt-1 border-t border-gray-100 relative">
         <form onSubmit={handleSearchSubmit} role="search" className="relative w-full">
           <button
             type="submit"

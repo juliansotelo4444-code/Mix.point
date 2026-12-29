@@ -46,14 +46,29 @@ export function CategoryCard({
       )}
 
       <div
-        className="absolute inset-0 bg-black/35 group-hover:bg-black/25 transition-colors duration-300 motion-reduce:transition-none"
+        className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10 group-hover:from-black/75 group-hover:via-black/20 transition-colors duration-300 motion-reduce:transition-none"
         aria-hidden="true"
       />
 
-      <div className="relative z-10 w-full h-full flex items-center justify-center text-center px-5">
-        <h2 className="text-white text-2xl md:text-3xl font-bold tracking-tight leading-snug drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
-          {category.nombre}
-        </h2>
+      <div className="relative z-10 w-full h-full flex flex-col justify-end p-5 text-left">
+        <span className="inline-flex self-start items-center px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white/95 text-[11px] font-semibold tracking-wide mb-2">
+          {category.total_productos} {category.total_productos === 1 ? 'producto' : 'productos'}
+        </span>
+
+        <div className="flex items-end justify-between gap-3">
+          <h2 className="text-white text-2xl md:text-[26px] font-bold tracking-tight leading-snug drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)] m-0">
+            {category.nombre}
+          </h2>
+          <span
+            aria-hidden="true"
+            className="w-8 h-8 rounded-full bg-white/15 group-hover:bg-[#76A33E] text-white flex items-center justify-center shrink-0 transition-all duration-300 group-hover:translate-x-0.5 backdrop-blur-sm"
+          >
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </span>
+        </div>
       </div>
     </Link>
   );

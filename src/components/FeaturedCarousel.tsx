@@ -385,7 +385,9 @@ export function FeaturedCarousel({
           {/* HEADER CENTRADO BOUTIQUE */}
           <div className="offers-carousel-header">
             <span className="offers-carousel-badge">
-              <span className="offers-badge-flame" aria-hidden="true">🔥</span>
+              <svg className="w-3.5 h-3.5 text-[#a8610d] fill-current shrink-0" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.955a1 1 0 00.95.69h4.158c.969 0 1.371 1.24.588 1.81l-3.364 2.444a1 1 0 00-.364 1.118l1.286 3.955c.3.921-.755 1.688-1.538 1.118l-3.364-2.444a1 1 0 00-1.175 0l-3.364 2.444c-.783.57-1.838-.197-1.538-1.118l1.286-3.955a1 1 0 00-.364-1.118L2.067 9.382c-.783-.57-.38-1.81.588-1.81h4.158a1 1 0 00.95-.69l1.286-3.955Z" />
+              </svg>
               Selección Exclusiva de la Semana
             </span>
             <h2 className="offers-carousel-title">{title}</h2>

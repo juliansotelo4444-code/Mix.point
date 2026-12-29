@@ -109,16 +109,23 @@ export const ProductCard = ({ product, addToCart }: Props) => {
             <span className="product-category-tag">{product.categoria}</span>
           )}
           {tieneMayorista && (
-            <span className="product-wholesale-badge" title="Disponible para compra mayorista con descuento">
-              ⭐ Mayorista
+            <span className="product-wholesale-badge inline-flex items-center gap-1" title="Disponible para compra mayorista con descuento">
+              <svg className="w-3 h-3 fill-current shrink-0" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.955a1 1 0 00.95.69h4.158c.969 0 1.371 1.24.588 1.81l-3.364 2.444a1 1 0 00-.364 1.118l1.286 3.955c.3.921-.755 1.688-1.538 1.118l-3.364-2.444a1 1 0 00-1.175 0l-3.364 2.444c-.783.57-1.838-.197-1.538-1.118l1.286-3.955a1 1 0 00-.364-1.118L2.067 9.382c-.783-.57-.38-1.81.588-1.81h4.158a1 1 0 00.95-.69l1.286-3.955Z" />
+              </svg>
+              <span>Mayorista</span>
             </span>
           )}
         </div>
 
         {/* Tag de ahorro en bulto mayorista */}
         {ahorroPorcentaje > 0 && (
-          <span className="product-savings-badge">
-            🏷️ -{ahorroPorcentaje}% por bulto
+          <span className="product-savings-badge inline-flex items-center gap-1">
+            <svg className="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z" />
+              <path d="M7 7h.01" />
+            </svg>
+            <span>-{ahorroPorcentaje}% por bulto</span>
           </span>
         )}
       </div>
@@ -157,8 +164,13 @@ export const ProductCard = ({ product, addToCart }: Props) => {
                 <span className="select-arrow" aria-hidden="true">▾</span>
               </div>
             ) : (
-              <div className="format-static-badge">
-                <span>📦 Envasado Individual</span>
+              <div className="format-static-badge inline-flex items-center gap-1.5">
+                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                  <path d="m3.3 7 8.7 5 8.7-5" />
+                  <path d="M12 22V12" />
+                </svg>
+                <span>Envasado Individual</span>
               </div>
             )
           ) : (
@@ -278,11 +290,14 @@ export const ProductCard = ({ product, addToCart }: Props) => {
         ) : (
           <button
             type="button"
-            className="btn-consultar-wa-card"
+            className="btn-consultar-wa-card inline-flex items-center justify-center gap-2"
             onClick={handleConsultarWhatsApp}
           >
+            <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current shrink-0" aria-hidden="true">
+              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.699c.97.53 1.767.818 2.796.818 3.182 0 5.768-2.587 5.769-5.766.001-3.182-2.585-5.804-5.77-5.804zm8.468 5.766c0 4.673-3.799 8.469-8.468 8.469-.99 0-1.953-.18-2.85-.512l-5.181 1.359 1.385-5.059c-.43-.96-.665-2.02-.665-3.12 0-4.673 3.799-8.47 8.468-8.47 4.67 0 8.469 3.797 8.469 8.47z" />
+              <path d="M17.507 14.307l-.009.075c-.301 1.026-1.157 1.64-1.908 1.716-.751.077-1.46-.226-2.394-.601-1.341-.539-2.518-1.522-3.32-2.734-.803-1.213-.882-2.183-.585-2.614.298-.432.744-.576 1.06-.576.315 0 .524.015.65.04.148.03.242.067.337.293.118.283.473 1.155.513 1.238.04.083.067.18.014.286-.053.105-.08.172-.158.263-.079.09-.165.2-.236.269-.079.076-.162.158-.07.316.092.158.408.673.875 1.088.601.534 1.107.7 1.265.778.158.079.251.066.345-.043.094-.109.404-.47.512-.63.109-.161.217-.135.365-.08.148.054.937.442 1.097.521.161.08.268.12.308.188.04.068.04.394-.26 1.42z" />
+            </svg>
             <span>Consultar por WhatsApp</span>
-            <span aria-hidden="true">💬</span>
           </button>
         )}
       </div>

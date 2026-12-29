@@ -61,41 +61,41 @@ export function GoogleReviewsSection() {
     <section
       id="resenas-google"
       aria-labelledby="google-reviews-heading"
-      className="w-full bg-[#f8fafc] border-t border-gray-200 py-14 px-4 sm:px-6"
+      className="w-full bg-[#FAF8F5] border-t border-[#E6DFD3] py-14 px-4 sm:px-6"
     >
       <div className="max-w-7xl mx-auto">
         {/* Cabecera y resumen de calificación en Google */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-10">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-gray-200 shadow-sm text-xs font-bold text-gray-700 mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E6DFD3] shadow-sm text-xs font-bold text-[#3d3730] mb-3">
               <GoogleLogoIcon className="w-4 h-4" />
               <span>Reseñas verificadas en Google</span>
             </div>
             <h2
               id="google-reviews-heading"
-              className="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight"
+              className="text-2xl md:text-3xl font-extrabold text-[#163327] tracking-tight"
             >
               Lo que opinan nuestros clientes en Google
             </h2>
-            <p className="text-sm md:text-base text-gray-600 mt-1.5 max-w-xl">
+            <p className="text-sm md:text-base text-[#5E5850] mt-1.5 max-w-xl">
               Opiniones reales de comercios, dietéticas y familias que compran frutos secos y mixes en Mix Point.
             </p>
           </div>
 
           {/* Tarjeta resumen de Google Maps */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center gap-5 shrink-0">
+          <div className="bg-white rounded-2xl border border-[#E6DFD3] shadow-sm p-5 flex flex-col sm:flex-row sm:items-center gap-5 shrink-0">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-gray-50 border border-gray-200/80 flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 rounded-xl bg-[#FAF8F5] border border-[#E6DFD3] flex items-center justify-center shrink-0">
                 <GoogleLogoIcon className="w-7 h-7" />
               </div>
               <div>
                 <div className="flex items-center gap-2.5">
-                  <span className="text-3xl font-extrabold text-gray-900 leading-none">
+                  <span className="text-3xl font-extrabold text-[#163327] leading-none">
                     {GOOGLE_BUSINESS_PROFILE.rating.toFixed(1)}
                   </span>
                   <StarRating rating={GOOGLE_BUSINESS_PROFILE.rating} sizeClass="w-5 h-5" />
                 </div>
-                <p className="text-xs text-gray-500 font-medium mt-1">
+                <p className="text-xs text-[#5E5850] font-medium mt-1">
                   Basado en {GOOGLE_BUSINESS_PROFILE.totalReviews} opiniones
                 </p>
               </div>
@@ -106,7 +106,7 @@ export function GoogleReviewsSection() {
                 href={GOOGLE_BUSINESS_PROFILE.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-[#76A33E] hover:bg-[#5c8030] text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors text-center"
+                className="bg-[#1B4332] hover:bg-[#76A33E] text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors text-center"
               >
                 Escribir una reseña
               </a>
@@ -114,7 +114,7 @@ export function GoogleReviewsSection() {
                 href={GOOGLE_BUSINESS_PROFILE.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition-colors text-center"
+                className="bg-[#FAF8F5] hover:bg-[#EFEAE0] text-[#163327] border border-[#E6DFD3] text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition-colors text-center"
               >
                 Ver todas en Google →
               </a>
@@ -127,7 +127,7 @@ export function GoogleReviewsSection() {
           {GOOGLE_REVIEWS.map((review) => (
             <article
               key={review.id}
-              className="min-w-[82vw] sm:min-w-[320px] md:min-w-0 snap-center bg-white rounded-2xl border border-gray-200/90 p-5 shadow-sm hover:shadow-md hover:border-[#76A33E]/40 transition-all duration-200 flex flex-col justify-between"
+              className="min-w-[82vw] sm:min-w-[320px] md:min-w-0 snap-center bg-white rounded-2xl border border-[#E6DFD3] p-5 shadow-sm hover:shadow-md hover:border-[#76A33E]/50 transition-all duration-200 flex flex-col justify-between"
             >
               <div>
                 {/* Autor y logo de Google */}
