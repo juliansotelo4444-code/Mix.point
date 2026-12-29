@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useProducts } from '../hooks/useProducts';
 import { useCartContext } from '../context/CartContext';
@@ -6,7 +6,7 @@ import { HeroSlider } from '../components/HeroSlider';
 import { ProductCard } from '../components/ProductCard';
 import { FeaturedCarousel } from '../components/FeaturedCarousel';
 import { GoogleReviewsSection } from '../components/GoogleReviewsSection';
-import { normalizarTexto } from '../utils/slug';
+import { normalizarTexto, coincideBusqueda } from '../utils/slug';
 import { WHATSAPP_NUMERO, WHATSAPP_DISPLAY } from '../config/constants';
 
 const CATEGORIAS_RAPIDAS = [
@@ -19,6 +19,101 @@ const CATEGORIAS_RAPIDAS = [
   'Legumbres',
   'Herboristería',
   'Aceites'
+];
+
+interface BeneficioMayorista {
+  id: string;
+  titulo: string;
+  descripcion: string;
+  icono: ReactNode;
+}
+
+const BENEFICIOS_MAYORISTAS: BeneficioMayorista[] = [
+  {
+    id: 'sin-minimo',
+    titulo: 'Sin Compra Mínima',
+    descripcion: 'Precios mayoristas directos',
+    icono: (
+      <svg
+        className="w-5 h-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+        <path d="m3.3 7 8.7 5 8.7-5" />
+        <path d="M12 22V12" />
+      </svg>
+    ),
+  },
+  {
+    id: 'contra-entrega',
+    titulo: 'Pago Contra Entrega',
+    descripcion: 'Abonás en puerta al recibir',
+    icono: (
+      <svg
+        className="w-5 h-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <rect width="20" height="12" x="2" y="6" rx="2" />
+        <circle cx="12" cy="12" r="2.25" />
+        <path d="M6 12h.01M18 12h.01" />
+      </svg>
+    ),
+  },
+  {
+    id: 'sin-sena',
+    titulo: 'Sin Seña Previa',
+    descripcion: 'Cero adelantos para tu local',
+    icono: (
+      <svg
+        className="w-5 h-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+    ),
+  },
+  {
+    id: 'envios-dia',
+    titulo: 'Envíos en el Día',
+    descripcion: 'Reparto propio CABA y GBA',
+    icono: (
+      <svg
+        className="w-5 h-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+        <path d="M15 18H9" />
+        <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+        <circle cx="17" cy="18" r="2" />
+        <circle cx="7" cy="18" r="2" />
+      </svg>
+    ),
+  },
 ];
 
 export function Home() {
@@ -36,7 +131,6 @@ export function Home() {
   // Filtrado reactivo y ordenamiento por los más pedidos de la tienda
   const productosFiltrados = useMemo(() => {
     const catNorm = normalizarTexto(categoriaActiva);
-    const textoNorm = normalizarTexto(filtroTexto);
 
     return products
       .filter((p) => {
@@ -44,10 +138,10 @@ export function Home() {
           categoriaActiva === 'Todos' ||
           (p.categoria && normalizarTexto(p.categoria).includes(catNorm));
 
-        const matchTexto =
-          !textoNorm ||
-          normalizarTexto(p.nombre).includes(textoNorm) ||
-          (p.descripcion && normalizarTexto(p.descripcion).includes(textoNorm));
+        const matchTexto = coincideBusqueda(
+          `${p.nombre} ${p.categoria || ''} ${p.descripcion || ''} ${p.codigo || ''}`,
+          filtroTexto
+        );
 
         return matchCat && matchTexto;
       })
@@ -81,68 +175,36 @@ export function Home() {
       {/* 1. SLIDER PRINCIPAL DE CAMPAÑA (HERO SLIDER - FULL-WIDTH) */}
       <HeroSlider />
 
-      {/* 2. BARRA DE BENEFICIOS MAYORISTAS (ESTILO INDUSTRIAL & CONFIANZA) */}
-      <section className="w-full bg-[#f8fafc] border-y border-gray-200 py-6 px-4">
-        <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-          {/* Beneficio 1 */}
-          <div className="flex items-center gap-3 bg-white p-3.5 rounded-xl border border-gray-200/80 shadow-sm">
-            <div className="w-10 h-10 rounded-lg bg-[#f0fdf4] text-[#76A33E] flex items-center justify-center text-xl shrink-0">
-              📦
-            </div>
-            <div>
-              <h3 className="text-xs md:text-sm font-bold text-gray-900 uppercase tracking-tight">
-                Sin Compra Mínima
-              </h3>
-              <p className="text-[11px] md:text-xs text-gray-500 line-clamp-1">
-                Precios mayoristas directos
-              </p>
-            </div>
-          </div>
+      {/* 2. BARRA DE BENEFICIOS MAYORISTAS */}
+      <section
+        aria-label="Beneficios mayoristas Mix Point"
+        className="w-full bg-[#FAF8F5] border-y border-[#E6DFD3] py-6 md:py-7 px-4 sm:px-6"
+      >
+        <div className="max-w-7xl mx-auto rounded-2xl border border-[#E6DFD3] bg-[#E8E1D5] shadow-[0_8px_28px_rgba(22,51,39,0.06)] overflow-hidden grid grid-cols-2 lg:grid-cols-4 gap-px">
+          {BENEFICIOS_MAYORISTAS.map((beneficio) => (
+            <div
+              key={beneficio.id}
+              className="group relative flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 bg-white hover:bg-[#FDFBF7] px-4 py-4 sm:px-5 sm:py-5 lg:px-6 transition-colors duration-200"
+            >
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#1B4332] to-[#265A43] text-[#ECF4E2] group-hover:from-[#76A33E] group-hover:to-[#5C8030] group-hover:text-white flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(27,67,50,0.16)] ring-1 ring-[#1B4332]/10 transition-all duration-300 group-hover:-translate-y-0.5">
+                {beneficio.icono}
+              </div>
 
-          {/* Beneficio 2 */}
-          <div className="flex items-center gap-3 bg-white p-3.5 rounded-xl border border-gray-200/80 shadow-sm">
-            <div className="w-10 h-10 rounded-lg bg-[#f0fdf4] text-[#76A33E] flex items-center justify-center text-xl shrink-0">
-              🤝
-            </div>
-            <div>
-              <h3 className="text-xs md:text-sm font-bold text-gray-900 uppercase tracking-tight">
-                Pago Contra Entrega
-              </h3>
-              <p className="text-[11px] md:text-xs text-gray-500 line-clamp-1">
-                Abonás en puerta al recibir
-              </p>
-            </div>
-          </div>
+              <div className="min-w-0">
+                <h3 className="text-xs sm:text-[13px] lg:text-sm font-extrabold text-[#163327] tracking-[0.02em] uppercase leading-snug m-0">
+                  {beneficio.titulo}
+                </h3>
+                <p className="text-[11px] sm:text-xs text-[#5E5850] leading-snug mt-0.5 m-0">
+                  {beneficio.descripcion}
+                </p>
+              </div>
 
-          {/* Beneficio 3 */}
-          <div className="flex items-center gap-3 bg-white p-3.5 rounded-xl border border-gray-200/80 shadow-sm">
-            <div className="w-10 h-10 rounded-lg bg-[#f0fdf4] text-[#76A33E] flex items-center justify-center text-xl shrink-0">
-              🚫
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-5 bottom-0 h-[2px] rounded-full bg-[#76A33E] scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-center"
+              />
             </div>
-            <div>
-              <h3 className="text-xs md:text-sm font-bold text-gray-900 uppercase tracking-tight">
-                Sin Seña Previa
-              </h3>
-              <p className="text-[11px] md:text-xs text-gray-500 line-clamp-1">
-                Cero adelantos para tu local
-              </p>
-            </div>
-          </div>
-
-          {/* Beneficio 4 */}
-          <div className="flex items-center gap-3 bg-white p-3.5 rounded-xl border border-gray-200/80 shadow-sm">
-            <div className="w-10 h-10 rounded-lg bg-[#f0fdf4] text-[#76A33E] flex items-center justify-center text-xl shrink-0">
-              ⚡
-            </div>
-            <div>
-              <h3 className="text-xs md:text-sm font-bold text-gray-900 uppercase tracking-tight">
-                Envíos en el Día
-              </h3>
-              <p className="text-[11px] md:text-xs text-gray-500 line-clamp-1">
-                Reparto propio CABA y GBA
-              </p>
-            </div>
-          </div>
+          ))}
         </div>
       </section>
 

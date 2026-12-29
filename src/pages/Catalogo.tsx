@@ -6,7 +6,7 @@ import { useCartContext } from '../context/CartContext';
 import { CategoryCard } from '../components/CategoryCard';
 import { ProductCard } from '../components/ProductCard';
 import { PageCTA } from '../components/PageCTA';
-import { slugify, normalizarTexto } from '../utils/slug';
+import { slugify, coincideBusqueda } from '../utils/slug';
 import type { Product } from '../types';
 
 const PRODUCTOS_POR_PAGINA = 24;
@@ -59,7 +59,9 @@ export function Catalogo() {
 
   if (buscarParam !== prevBuscarParam) {
     setPrevBuscarParam(buscarParam);
-    setQuery(buscarParam);
+    if (buscarParam !== query.trim()) {
+      setQuery(buscarParam);
+    }
     setLimiteVisible(PRODUCTOS_POR_PAGINA);
   }
 
@@ -74,12 +76,13 @@ export function Catalogo() {
   }, [categories, categoriaSlugActiva]);
 
   const tituloVistaProductos = useMemo(() => {
-    if (categoriaSlugActiva === 'todos') return 'Todos los productos';
+    const busquedaActiva = query.trim() || buscarParam;
     if (categoriaActivaObj) return categoriaActivaObj.nombre;
-    if (categoriaParam) return categoriaParam;
-    if (buscarParam) return `Resultados para "${buscarParam}"`;
+    if (categoriaSlugActiva && categoriaSlugActiva !== 'todos') return categoriaParam;
+    if (busquedaActiva) return `Resultados para "${busquedaActiva}"`;
+    if (categoriaSlugActiva === 'todos') return 'Todos los productos';
     return 'Catálogo de productos';
-  }, [categoriaSlugActiva, categoriaActivaObj, categoriaParam, buscarParam]);
+  }, [categoriaSlugActiva, categoriaActivaObj, categoriaParam, buscarParam, query]);
 
   useEffect(() => {
     if (!enVistaProductos) {
@@ -90,9 +93,6 @@ export function Catalogo() {
   }, [enVistaProductos, tituloVistaProductos]);
 
   const productosFiltrados = useMemo(() => {
-    const qNorm = normalizarTexto(query);
-    const tokens = qNorm.split(/\s+/).filter(Boolean);
-
     return products.filter((p) => {
       const prodSlug = slugify(p.categoriaSlug || p.categoria || 'Varios');
       const matchCategoria =
@@ -106,10 +106,10 @@ export function Catalogo() {
         (filtroTipoVenta === 'unidad' && p.tipoVenta === 'unidad');
 
       if (!matchCategoria || !matchTipo) return false;
-      if (tokens.length === 0) return true;
-
-      const targetText = normalizarTexto(`${p.nombre} ${p.categoria || ''} ${p.descripcion || ''}`);
-      return tokens.every((token) => targetText.includes(token));
+      return coincideBusqueda(
+        `${p.nombre} ${p.categoria || ''} ${p.descripcion || ''} ${p.codigo || ''}`,
+        query
+      );
     });
   }, [query, categoriaSlugActiva, filtroTipoVenta, products]);
 
@@ -158,6 +158,17 @@ export function Catalogo() {
   const handleQueryChange = (value: string) => {
     setQuery(value);
     setLimiteVisible(PRODUCTOS_POR_PAGINA);
+    const next = new URLSearchParams(searchParams);
+    const limpio = value.trim();
+    if (limpio) {
+      next.set('buscar', limpio);
+    } else {
+      next.delete('buscar');
+      if (!next.get('categoria')) {
+        next.set('categoria', 'todos');
+      }
+    }
+    setSearchParams(next, { replace: true });
   };
 
   const handleClearFilters = () => {

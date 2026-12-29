@@ -4,6 +4,7 @@ import { useProducts } from '../hooks/useProducts';
 import { useOrderSubmit } from '../hooks/useOrderSubmit';
 import { calcularPrecioUnitario, getEscalaLabel, MULTIPLICADORES } from '../utils/precios';
 import { WHATSAPP_NUMERO } from '../config/constants';
+import type { Product } from '../types';
 import {
   type DatosEntrega,
   cargarDatosGuardados,
@@ -58,6 +59,8 @@ interface CartContextType {
   quitarCupon: () => void;
   remitoOrigenId: number | null;
   setRemitoOrigenId: (id: number | null) => void;
+  products: Product[];
+  productsLoading: boolean;
   sincronizarCarritoConDatos: (datos: Partial<DatosEntrega>) => Promise<void>;
   showCart: boolean;
   setShowCart: (v: boolean) => void;
@@ -83,7 +86,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     cartTotal,
     sincronizarConCatalogo,
   } = useCart();
-  const { products } = useProducts();
+  const { products, loading: productsLoading } = useProducts();
   const { submitPedido, enviando } = useOrderSubmit();
   const [showCart, setShowCart] = useState(false);
   const [showCheckout, setShowCheckout] = useState(false);
@@ -310,6 +313,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         quitarCupon,
         remitoOrigenId,
         setRemitoOrigenId,
+        products,
+        productsLoading,
         sincronizarCarritoConDatos,
         showCart,
         setShowCart,
